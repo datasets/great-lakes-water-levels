@@ -153,20 +153,11 @@
             }
           },
           {
-            "data": {
-              "values": [
-                {
-                  "d": "2019-06-01",
-                  "lvl": 175.139,
-                  "label": "June 2019: 175.14 m"
-                },
-                {
-                  "d": "1936-02-01",
-                  "lvl": 173.153,
-                  "label": "February 1936: 173.15 m"
-                }
-              ]
-            },
+            "transform": [
+              {
+                "filter": "datum.month == '2019-06' || datum.month == '1936-02'"
+              }
+            ],
             "mark": {
               "type": "point",
               "filled": true,
@@ -185,20 +176,15 @@
             }
           },
           {
-            "data": {
-              "values": [
-                {
-                  "d": "2019-06-01",
-                  "lvl": 175.139,
-                  "label": "June 2019: 175.14 m"
-                },
-                {
-                  "d": "1936-02-01",
-                  "lvl": 173.153,
-                  "label": "February 1936: 173.15 m"
-                }
-              ]
-            },
+            "transform": [
+              {
+                "filter": "datum.month == '2019-06' || datum.month == '1936-02'"
+              },
+              {
+                "calculate": "datum.month == '2019-06' ? 'June 2019: 175.14 m' : 'February 1936: 173.15 m'",
+                "as": "label"
+              }
+            ],
             "mark": {
               "type": "text",
               "align": "right",
