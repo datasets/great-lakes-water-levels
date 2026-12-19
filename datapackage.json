@@ -1,0 +1,187 @@
+{
+  "name": "great-lakes-water-levels",
+  "title": "Great Lakes Water Levels, Monthly since 1860",
+  "description": "In 2019 Lakes Superior, Erie and Ontario reached their highest monthly water levels since gauges on them began in 1860; Lake Erie at Cleveland stood almost 2 metres above its 1936 low. Monthly mean water levels of Lakes Superior, Michigan-Huron, Erie and Ontario since 1860, from one long-running NOAA gauge on each lake. Updated monthly.",
+  "keywords": [
+    "Great Lakes",
+    "lake levels",
+    "water levels",
+    "climate",
+    "hydrology",
+    "NOAA",
+    "united states",
+    "canada"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "path": "https://tidesandcurrents.noaa.gov/disclaimers.html",
+      "title": "Public domain (NOAA data, work of the US federal government)"
+    }
+  ],
+  "sources": [
+    {
+      "title": "NOAA Center for Operational Oceanographic Products and Services (CO-OPS), monthly mean water levels at Duluth 9099064, Harbor Beach 9075014, Cleveland 9063063 and Oswego 9052030 (CO-OPS data API)",
+      "path": "https://tidesandcurrents.noaa.gov/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 75,
+    "gate": {
+      "resources": {
+        "great-lakes-water-levels": {
+          "key": [
+            "lake",
+            "month"
+          ],
+          "minRows": 7500,
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "great-lakes-water-levels",
+      "path": "data/great-lakes-water-levels.csv",
+      "title": "Monthly mean water level of each Great Lake at one gauge, metres (IGLD 1985), since 1860",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "lake",
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Month (YYYY-MM)."
+          },
+          {
+            "name": "lake",
+            "type": "string",
+            "description": "Superior, Michigan-Huron (one water body with one level), Erie or Ontario."
+          },
+          {
+            "name": "station_id",
+            "type": "string",
+            "description": "NOAA CO-OPS station ID of the gauge."
+          },
+          {
+            "name": "station",
+            "type": "string",
+            "description": "Gauge location."
+          },
+          {
+            "name": "water_level",
+            "type": "number",
+            "description": "Monthly mean water level at the gauge. Metres above the International Great Lakes Datum 1985 (IGLD 1985)."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "anomaly",
+      "title": "In 2019 three of the Great Lakes reached their highest monthly levels since 1860",
+      "description": "Monthly mean water level of each lake at its gauge, metres above or below that gauge's average since 1860 (NOAA CO-OPS, IGLD 1985).",
+      "resources": [
+        "great-lakes-water-levels"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "toDate(datum.month + '-01')",
+            "as": "d"
+          },
+          {
+            "calculate": "toNumber(datum.water_level)",
+            "as": "lvl"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "mean",
+                "field": "lvl",
+                "as": "lake_mean"
+              }
+            ],
+            "groupby": [
+              "lake"
+            ]
+          },
+          {
+            "calculate": "datum.lvl - datum.lake_mean",
+            "as": "dev"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 0.8
+        },
+        "encoding": {
+          "x": {
+            "field": "d",
+            "type": "temporal",
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": 10
+            }
+          },
+          "y": {
+            "field": "dev",
+            "type": "quantitative",
+            "axis": {
+              "title": "Metres above or below the long-run average"
+            }
+          },
+          "color": {
+            "field": "lake",
+            "type": "nominal",
+            "title": "Lake",
+            "scale": {
+              "domain": [
+                "Superior",
+                "Michigan-Huron",
+                "Erie",
+                "Ontario"
+              ],
+              "range": [
+                "#111827",
+                "#4b5563",
+                "#9ca3af",
+                "#d1a054"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "lake",
+              "title": "Lake"
+            },
+            {
+              "field": "month",
+              "title": "Month"
+            },
+            {
+              "field": "dev",
+              "type": "quantitative",
+              "format": "+.2f",
+              "title": "Metres vs average"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
