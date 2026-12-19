@@ -88,17 +88,20 @@
   ],
   "views": [
     {
-      "name": "anomaly",
-      "title": "In 2019 three of the Great Lakes reached their highest monthly levels since 1860",
-      "description": "Monthly mean water level of each lake at its gauge, metres above or below that gauge's average since 1860 (NOAA CO-OPS, IGLD 1985).",
+      "name": "erie",
+      "title": "Lake Erie in 2019 stood almost 2 metres above its 1936 low, its highest level since 1860",
+      "description": "Monthly mean water level of Lake Erie at Cleveland, metres above the IGLD 1985 datum, 1860 to date (NOAA CO-OPS). The other three lakes are in the data file; Superior and Ontario also peaked in 2019.",
       "resources": [
         "great-lakes-water-levels"
       ],
       "specType": "vega-lite",
       "spec": {
         "width": "container",
-        "height": 340,
+        "height": 320,
         "transform": [
+          {
+            "filter": "datum.lake == 'Erie'"
+          },
           {
             "calculate": "toDate(datum.month + '-01')",
             "as": "d"
@@ -106,81 +109,118 @@
           {
             "calculate": "toNumber(datum.water_level)",
             "as": "lvl"
-          },
-          {
-            "joinaggregate": [
-              {
-                "op": "mean",
-                "field": "lvl",
-                "as": "lake_mean"
-              }
-            ],
-            "groupby": [
-              "lake"
-            ]
-          },
-          {
-            "calculate": "datum.lvl - datum.lake_mean",
-            "as": "dev"
           }
         ],
-        "mark": {
-          "type": "line",
-          "strokeWidth": 0.8
-        },
-        "encoding": {
-          "x": {
-            "field": "d",
-            "type": "temporal",
-            "axis": {
-              "title": null,
-              "format": "%Y",
-              "tickCount": 10
-            }
-          },
-          "y": {
-            "field": "dev",
-            "type": "quantitative",
-            "axis": {
-              "title": "Metres above or below the long-run average"
-            }
-          },
-          "color": {
-            "field": "lake",
-            "type": "nominal",
-            "title": "Lake",
-            "scale": {
-              "domain": [
-                "Superior",
-                "Michigan-Huron",
-                "Erie",
-                "Ontario"
-              ],
-              "range": [
-                "#111827",
-                "#4b5563",
-                "#9ca3af",
-                "#d1a054"
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "stroke": "#111827",
+              "strokeWidth": 1
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": null,
+                  "format": "%Y",
+                  "tickCount": 10
+                }
+              },
+              "y": {
+                "field": "lvl",
+                "type": "quantitative",
+                "scale": {
+                  "zero": false
+                },
+                "axis": {
+                  "title": "Metres above datum (IGLD 1985)"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "month",
+                  "title": "Month"
+                },
+                {
+                  "field": "lvl",
+                  "type": "quantitative",
+                  "format": ".2f",
+                  "title": "Metres"
+                }
               ]
             }
           },
-          "tooltip": [
-            {
-              "field": "lake",
-              "title": "Lake"
+          {
+            "data": {
+              "values": [
+                {
+                  "d": "2019-06-01",
+                  "lvl": 175.139,
+                  "label": "June 2019: 175.14 m"
+                },
+                {
+                  "d": "1936-02-01",
+                  "lvl": 173.153,
+                  "label": "February 1936: 173.15 m"
+                }
+              ]
             },
-            {
-              "field": "month",
-              "title": "Month"
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "color": "#111827",
+              "size": 40
             },
-            {
-              "field": "dev",
-              "type": "quantitative",
-              "format": "+.2f",
-              "title": "Metres vs average"
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "lvl",
+                "type": "quantitative"
+              }
             }
-          ]
-        }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "d": "2019-06-01",
+                  "lvl": 175.139,
+                  "label": "June 2019: 175.14 m"
+                },
+                {
+                  "d": "1936-02-01",
+                  "lvl": 173.153,
+                  "label": "February 1936: 173.15 m"
+                }
+              ]
+            },
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dx": -8,
+              "fontSize": 11,
+              "color": "#4b5563"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal"
+              },
+              "y": {
+                "field": "lvl",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "label"
+              }
+            }
+          }
+        ]
       }
     }
   ]
